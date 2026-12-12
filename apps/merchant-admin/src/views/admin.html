@@ -1942,8 +1942,8 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
               <label
                 style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; font-weight:600; cursor:pointer;">
-                <input type="checkbox" id="newUpiActivateNow" checked style="width:16px; height:16px;" />
-                <span>Set as active VPA for customer checkout immediately</span>
+                <input type="checkbox" id="newUpiActivateNow" disabled style="width:16px; height:16px;" />
+                <span>Saved inactive. Verify the merchant name and receiving account before activation.</span>
               </label>
               <button class="btn btn-primary" onclick="addNewUpiAccount()">➕ Save &amp; Add UPI Account</button>
             </div>
@@ -5208,7 +5208,7 @@
     async function addNewUpiAccount() {
       const upiId = document.getElementById('newUpiVpa').value.trim();
       const payeeName = document.getElementById('newUpiPayee').value.trim();
-      const isActive = document.getElementById('newUpiActivateNow').checked;
+      const isActive = false;
       if (!upiId) return alert('Please enter a valid UPI VPA.');
 
       try {
