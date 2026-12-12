@@ -1,0 +1,23 @@
+databases:
+  - name: mz-sandbox-orders
+    region: singapore
+    plan: free
+    ipAllowList: []
+services:
+  - type: web
+    name: mz-upi-sandbox-8938bd5
+    runtime: node
+    region: singapore
+    plan: free
+    branch: mz-sandbox-v1
+    autoDeploy: false
+    buildCommand: npm install --ignore-scripts --no-audit --no-fund && node --test *.test.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: MZ_SANDBOX_DB
+        fromDatabase:
+          name: mz-sandbox-orders
+          property: connectionString

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {setTimeout as delay} from 'node:timers/promises'
 test('checkout API isolation and transitions',async t=>{
- const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'18988'}})
+ const server=spawn(process.execPath,['server.mjs'],{env:{PATH:process.env.PATH,PORT:'18988'}})
  t.after(()=>server.kill())
  const url='http://127.0.0.1:18988/'
  const origin='http://127.0.0.1:4173'
@@ -21,7 +21,7 @@ test('checkout API isolation and transitions',async t=>{
  assert.notEqual(a.ref,b.ref);assert.equal(a.state,'Verification Pending')
 })
 test('store handoff, allowed origins, retry continuity, reload and verification hold',async t=>{
- const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'18989'}})
+ const server=spawn(process.execPath,['server.mjs'],{env:{PATH:process.env.PATH,PORT:'18989'}})
  t.after(()=>server.kill())
  const url='http://127.0.0.1:18989/'
  for(let n=0;n<50;n++){try{if((await fetch(url+'health')).ok)break}catch{}await delay(100)}
