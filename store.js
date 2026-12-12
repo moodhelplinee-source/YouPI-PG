@@ -16,6 +16,9 @@ if(root){
    add('button','Single hoodie · ₹599',()=>show('/demo/single'))
    add('button','Hoodie duo · ₹999',()=>show('/demo/duo'))
    add('button','Duo · 30% COD advance · ₹299.70',()=>show('/demo/advance'))
+   add('p','Verification scenarios · ₹599 test order')
+   for(const [key,label] of Object.entries({match:'Matching credit',mismatch:'Wrong amount',refund:'Full refund',late:'Late credit',dispute:'Disputed credit'}))
+    add('button',label,()=>show('/demo/'+key))
   }
   if(path==='/status'&&!get())return options()
   try{
@@ -26,6 +29,8 @@ if(root){
    const data=await r.json()
    if(data.token)sessionStorage.setItem(slot,data.token)
    add('h2',data.order+' · ₹'+(data.amount/100).toFixed(2))
+   if(data.scenario)add('p','SIMULATION · '+data.scenario+' · No funds moved')
+   if(data.history)add('p',data.history.join(' → '))
    add('p',data.state+' · Shipping inactive')
    add('button','Open test payment',()=>location.assign(base+'/checkout#'+get()))
    add('button','Refresh order',()=>show())

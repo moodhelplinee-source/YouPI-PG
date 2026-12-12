@@ -68,3 +68,34 @@ test('runtime token survives restore, access isolated and retry retains price',a
  assert.equal((await restored.query('select * from sandbox_events')).rows.length,5)
  await restored.close()
 })
+import {fixture as signedCase,processFixture} from './scenarios.mjs'
+test('isolated reconciliation scenarios, idempotency, disputes and refunds',async()=>{
+ const db=new PGlite()
+ try{
+ await db.exec(ddl)
+ for(const [sku,expected] of Object.entries({match:['Payment Verified'],mismatch:['Review Required'],late:['Review Required'],refund:['Payment Verified','Refund Pending','Refunded'],dispute:['Payment Verified','Dispute Review'],single:[]})){
+ const token=randomUUID()
+ const run=(path,product)=>db.transaction(tx=>operate(tx,token,path,product))
+ const order=await run('/session',sku)
+ assert.equal((await run('/simulate')).error,409)
+ await run('/submit')
+ await run('/check')
+ if(!expected.length){assert.equal((await run('/simulate')).error,409);continue}
+ if(sku==='match'){
+ const row=(await db.query('select * from sandbox_sessions where ref=$1',[order.ref])).rows[0]
+ const [body,mac]=signedCase(row,'credit')
+ await assert.rejects(processFixture(db,row,body,Buffer.alloc(32)),/signature/)
+ await assert.rejects(processFixture(db,row,...signedCase(row,'credit',{time:1})),/identity/)
+ await assert.rejects(processFixture(db,row,...signedCase(row,'credit',{merchant:'other'})),/identity/)
+ for(let n=0;n<2;n++)assert.equal(await db.transaction(tx=>processFixture(tx,row,body,mac)),'Payment Verified')
+ await assert.rejects(processFixture(db,row,...signedCase(row,'credit',{amount:1})),/conflicting replay/)
+ }
+ for(const state of expected)assert.equal((await run('/simulate')).state,state)
+ const final=await run('/status')
+ assert.equal(final.history.length,3+expected.length)
+ assert.equal(final.state,expected.at(-1))
+ assert.equal((await run('/retry')).error,409)
+ assert.equal((await run('/simulate')).history.length,final.history.length)
+ }
+ }finally{await db.close()}
+})

@@ -22,7 +22,7 @@ async function render(path='/session'){
  const s=await response.json()
  el('amount').textContent='₹'+(s.amount/100).toFixed(2)
  el('order').textContent=s.order
- el('statusText').textContent=s.state
+ el('statusText').textContent=(s.scenario?'Test · ':'')+s.state
  el('info').textContent='Simulation only. No money moved.'
  if(s.state==='Payment Pending'){
  const c=el('qr'),ctx=c.getContext('2d')
@@ -34,6 +34,14 @@ async function render(path='/session'){
  button('Simulate submission','/submit');button('Cancel','/cancel')
  }else if(s.state==='Payment Submitted')button('Check verification','/check')
  else if(['Payment Failed','Payment Expired'].includes(s.state))button('Retry test','/retry')
+ else if(s.scenario){
+ el('info').textContent='Simulation only. No money moved. '+s.history.join(' → ')
+ if(s.state==='Verification Pending')button('Run signed test record','/simulate')
+ else if(s.scenario==='refund'&&s.state==='Payment Verified')button('Simulate refund request','/simulate')
+ else if(s.state==='Refund Pending')button('Run test refund record','/simulate')
+ else if(s.scenario==='dispute'&&s.state==='Payment Verified')button('Simulate dispute','/simulate')
+ else if(['Review Required','Dispute Review'].includes(s.state))el('info').textContent+=' · Held for review. Shipping inactive.'
+ }
  else if(s.state==='Verification Pending'){el('info').textContent='Awaiting independent verification. This test cannot confirm an order.';button('Refresh status','/session')}
  }catch{el('statusText').textContent='Test session unavailable';button('Reload','/session')}
 }

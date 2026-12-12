@@ -38,7 +38,7 @@ const server=http.createServer(async(req,res)=>{
  const auth=req.headers.authorization
  if(pg){
  const demo=u.startsWith('/demo/')
- if(demo&&!/^\/demo\/(single|duo|advance)$/.test(u))return send(400,{})
+ if(demo&&!/^\/demo\/(single|duo|advance|match|mismatch|refund|late|dispute)$/.test(u))return send(400,{})
  let token=auth?auth.match(/^Bearer ([a-f0-9]{64})$/)?.[1]:req.headers.cookie?.match(/(?:^|; )mztest=([a-f0-9]{64})(?:;|$)/)?.[1]
  if(!demo&&(!token&&(auth||u!=='/session')||external&&!auth))return send(401,{})
  const create=demo||!token
@@ -47,7 +47,7 @@ const server=http.createServer(async(req,res)=>{
  if(s.error)return send(s.error,{})
  const {order,state,amount}=s
  if(demo)return send(201,{order,state,amount,token})
- if(external)return send(200,{order,state,amount})
+ if(external)return send(200,{order,state,amount,history:s.history,scenario:s.scenario})
  if(create)res.setHeader('Set-Cookie','mztest='+token+'; HttpOnly; SameSite=Strict; Secure; Path=/; Max-Age=1800')
  const qr=new QR(0,1);qr.addData('MZ-TEST:'+s.ref+':INR:'+amount);qr.make()
  return send(200,{...s,matrix:qr.modules})
