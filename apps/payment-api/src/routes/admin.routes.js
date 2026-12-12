@@ -520,7 +520,7 @@ export function registerAdminRoutes(server, ctx) {
   // POST /api/v1/admin/upi-accounts (Add a new VPA)
   server.post('/api/v1/admin/upi-accounts', async (req, res) => {
     const body = await HttpServer.parseBody(req);
-    const { upiId, payeeName, isActive } = body;
+    const { upiId, payeeName } = body;
     let merchant = resolveMerchant(req, body.merchantId);
 
     if (!merchant) {
@@ -539,7 +539,7 @@ export function registerAdminRoutes(server, ctx) {
     }
 
     const existingAccounts = ctx.accountRepo.findByMerchantId(merchant.id);
-    const shouldActivate = isActive !== undefined ? Boolean(isActive) : (existingAccounts.length === 0);
+    const shouldActivate = false; // Account creation never changes the receiving destination.
 
     const account = ctx.accountRepo.create({
       merchantId: merchant.id,
