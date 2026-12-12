@@ -45,3 +45,4 @@ test('database unavailable, reopen and restore',async()=>{
  for(const name of [p,p+'copy']){const x=ledger(name);assert.deepEqual(x.get(s.ref),s);x.db.close()}
  rmSync(d,{recursive:true})
 })
+import './pg-check.mjs'
