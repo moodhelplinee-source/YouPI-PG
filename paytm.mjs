@@ -18,3 +18,4 @@ export function renderPayload(qrData,render){
  if(typeof qrData!=='string'||!qrData.trim()) throw Error('Missing provider QR')
  return render(qrData)
 }
+

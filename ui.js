@@ -1,3 +1,13 @@
+const linked=location.pathname==='/checkout'
+if(linked&&/^#[0-9a-f]{64}$/.test(location.hash)){
+ sessionStorage.setItem('mz-synthetic-v2',location.hash.slice(1))
+ history.replaceState(null,'','/checkout')
+}
+if(linked){
+ const link=document.createElement('a')
+ link.href='/store';link.textContent='View test order'
+ document.querySelector('article').after(link)
+}
 let interval
 const el=id=>document.getElementById(id)
 async function render(path='/session'){
@@ -7,7 +17,7 @@ async function render(path='/session'){
  el('timer').textContent=''
  const button=(label,url)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>render(url);el('actions').append(b)}
  try{
- const response=await fetch(path,{method:'POST',headers:{'X-MZ-Test':'1'}})
+ const response=await fetch(path,{method:'POST',headers:{'X-MZ-Test':'1',...(linked?{Authorization:'Bearer '+sessionStorage.getItem('mz-synthetic-v2')}:{})}})
  if(!response.ok)throw Error()
  const s=await response.json()
  el('amount').textContent='₹'+(s.amount/100).toFixed(2)

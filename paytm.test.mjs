@@ -16,3 +16,4 @@ test('sign exact body and preserve QR',async()=>{
  assert.equal(raw,JSON.stringify(r.body));assert.equal(r.body.amount,'599.00')
  assert.equal(renderPayload('TEST:unaltered',x=>x),'TEST:unaltered')
 })
+

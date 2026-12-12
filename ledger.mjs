@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto'
 export function ledger(path=':memory:'){
  const db=new DatabaseSync(path)
- db.exec(`CREATE TABLE IF NOT EXISTS sessions(ref TEXT PRIMARY KEY,state TEXT,expires INTEGER,tx TEXT UNIQUE,utr TEXT UNIQUE,review INTEGER DEFAULT 0);
+ db.exec(`CREATE TABLE IF NOT EXISTS sessions(ref TEXT PRIMARY KEY,orderid TEXT,paise INTEGER,state TEXT,expires INTEGER,tx TEXT UNIQUE,utr TEXT UNIQUE,review INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,ref TEXT,kind TEXT,ts INTEGER);`)
  const run=(s,...p)=>db.prepare(s).run(...p)
  const raw=ref=>db.prepare('select * from sessions where ref=?').get(ref)
@@ -10,11 +10,14 @@ export function ledger(path=':memory:'){
  run("update sessions set state='Payment Expired' where ref=? and expires<=? and state='Payment Pending'",ref,Date.now())
  const s=raw(ref)
  if(!s)throw Error('unknown')
- return {...s,order:'TEST-'+ref.slice(0,8),amount:59900,currency:'INR'}
+ return {...s,order:s.orderid,amount:s.paise,currency:'INR'}
  }
- function start(){
+ function start(sku='single',prior=null){
+ const prices=new Map([['single',59900],['duo',99900],['advance',29970]])
+ const price=prior?.amount??prices.get(sku)
+ if(!price)throw Error('sku')
  const ref=randomUUID()
- run("insert into sessions(ref,state,expires) values(?,'Payment Pending',?)",ref,Date.now()+600000)
+ run("insert into sessions(ref,orderid,paise,state,expires) values(?,?,?,'Payment Pending',?)",ref,prior?.order??("TEST-"+ref.slice(0,8)),price,Date.now()+600000)
  return get(ref)
  }
  function action(ref,kind,utr=null,id=randomUUID(),trusted=false,tx=null){

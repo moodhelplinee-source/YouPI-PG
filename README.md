@@ -13,3 +13,6 @@ In-memory sessions disappear on restart. The session cap requires a restart afte
 
 ## Before any production work
 Use a separate reviewed service and durable database. Require a merchant-approved API, provider-specific raw signature checks, independent server lookup of beneficiary, amount, currency, final credit and merchant order, atomic deduplication, authenticated order ownership, review of ambiguous and late transactions, full audit trails, tested refund handling, recovery drills, dependency review and device testing. Never promote this simulator or map the production domain to it.
+
+## Store integration preview
+Open /store for synthetic server-priced order selection. Use localhost port 4173 with the separate storefront QA branch for integration. The order capability is confined to the browser session. No payment or customer data should be used. This version exercises checkout and order status only. The old deployment notes above refer to v1.
